@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Global Trade Capital • Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+* {margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif;}
+body {background-color:#0f172a;color:#ffffff;}
+header {background:#0b1220;padding:18px 40px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;}
+.logo {display:flex;align-items:center;gap:12px;}
+.logo-box {width:40px;height:40px;background:linear-gradient(135deg,#1e3a8a,#2563eb);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;}
+.logo-text {font-size:20px;font-weight:700;letter-spacing:1px;}
+nav a {color:#cbd5e1;text-decoration:none;margin-left:25px;font-size:14px;transition:0.3s;}
+nav a:hover {color:#ffffff;}
+.hero {padding:60px 40px;text-align:center;}
+.hero h1 {font-size:42px;margin-bottom:20px;font-weight:700;}
+.hero p {color:#94a3b8;max-width:600px;margin:auto;margin-bottom:30px;line-height:1.6;}
+.button-primary {background:#2563eb;padding:14px 35px;border-radius:8px;text-decoration:none;color:white;font-weight:600;transition:0.3s;}
+.button-primary:hover {background:#1d4ed8;}
+.features {display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:30px;padding:40px;}
+.card {background:#111827;padding:20px;border-radius:14px;border:1px solid #1f2937;transition:0.3s;cursor:pointer;}
+.card:hover {border-color:#2563eb;transform:translateY(-5px);}
+.card h3 {margin-bottom:12px;}
+.card p {color:#9ca3af;font-size:14px;}
+#portfolio {padding:40px;text-align:center;}
+#portfolio-value {font-size:24px;margin-bottom:20px;}
+footer {background:#0b1220;padding:30px;text-align:center;color:#64748b;border-top:1px solid #1e293b;}
+button {margin-right:5px;padding:6px 12px;border:none;border-radius:6px;background:#2563eb;color:white;cursor:pointer;transition:0.3s;}
+button:hover {background:#1d4ed8;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-box">GT</div>
+    <div class="logo-text">Global Trade Capital</div>
+  </div>
+  <nav>
+    <a href="#">Home</a>
+    <a href="#dashboard">Markets</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+    <a href="#" id="lang-switch">عربي</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>Trade Global Markets With Confidence</h1>
+  <p>Premium institutional trading platform designed for investors in Libya and worldwide. Secure. Fast. Professional.</p>
+  <a href="#" class="button-primary">Open Account</a>
+</section>
+
+<section id="portfolio">
+  <div id="portfolio-value">Portfolio: $0.00</div>
+</section>
+
+<section id="dashboard" class="features">
+  <!-- Cards will be loaded dynamically -->
+</section>
+
+<section id="about" style="padding:40px;">
+  <h2>About Global Trade Capital</h2>
+  <p>Global Trade Capital provides real-time stock, crypto, and currency data with institutional-grade security and analytics for investors and bankers.</p>
+</section>
+
+<section id="contact" style="padding:40px;">
+  <h2>Contact Us</h2>
+  <p>Email: info@globaltradecapital.com | Phone: +1 (555) 123-4567</p>
+</section>
+
+<footer>
+  © 2026 Global Trade Capital — Ultra Premium Dashboard. All investments carry risk. Please read the full disclaimer.
+</footer>
+
+<script>
+/* --- Dashboard JS --- */
+let portfolioValue = 0;
+let isArabic = false;
+
+const STOCKS = ["AAPL","TSLA","GOOGL","AMZN","MSFT"];
+const CRYPTOS = ["bitcoin","ethereum","ripple"];
+const FX_PAIR = "USD/LYD";
+
+// Language toggle
+document.getElementById('lang-switch').addEventListener('click',()=>{
+  isArabic=!isArabic;
+  alert('Arabic interface coming soon!');
+});
+
+// Update portfolio display
+function updatePortfolio(){
+  document.getElementById('portfolio-value').innerText=`Portfolio: $${portfolioValue.toFixed(2)}`;
+}
+
+// Buy/Sell functions
+function buyAsset(symbol,price){portfolioValue+=price;updatePortfolio();}
+function sellAsset(symbol,price){portfolioValue-=price;updatePortfolio();}
+
+// Fetch stock prices from Yahoo Finance
+async function fetchStockPrice(symbol){
+  try{
+    const res = await fetch(`https://query1.finance.yahoo.com/v7/finance/quote?symbols=${symbol}`);
+    const data = await res.json();
+    return parseFloat(data.quoteResponse.result[0].regularMarketPrice);
+  }catch(e){console.error(symbol,e);return Math.random()*100;}
+}
+
+// Fetch crypto prices from CoinGecko
+async function fetchCryptoPrice(id){
+  try{
+    const res = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${id}&vs_currencies=usd`);
+    const data = await res.json();
+    return parseFloat(data[id].usd);
+  }catch(e){console.error(id,e);return Math.random()*100;}
+}
+
+// Fetch USD-LYD rate
+async function fetchFX(){
+  try{
+    const res = await fetch(`https://api.exchangerate.host/latest?base=USD&symbols=LYD`);
+    const data = await res.json();
+    return parseFloat(data.rates.LYD);
+  }catch(e){console.error('FX',e);return 4.6;}
+}
+
+// Load dashboard cards dynamically
+async function loadDashboard(){
+  const dashboard = document.getElementById('dashboard');
+
+  // Stocks
+  for(let s of STOCKS){
+    const price = await fetchStockPrice(s);
+    const card = document.createElement('div');
+    card.className='card';
+    card.dataset.symbol=s;
+    card.innerHTML=`<h3>${s}</h3><p>Price: $<span id='${s}-price'>${price.toFixed(2)}</span></p>
+      <div><button onclick="buyAsset('${s}',${price})">Buy</button> <button onclick="sellAsset('${s}',${price})">Sell</
